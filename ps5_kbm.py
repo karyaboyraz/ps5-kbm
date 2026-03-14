@@ -38,8 +38,8 @@ else:
 # ============================================================
 # Config
 # ============================================================
-PS5_IP = "192.168.1.154"
-PSN_USER = "Laf1010"
+PS5_IP = ""      # keymap.json'dan okunur
+PSN_USER = ""    # keymap.json'dan okunur
 
 CONFIG_FILE = Path(__file__).parent / "keymap.json"
 
@@ -256,6 +256,14 @@ async def main():
 
     keymap = load_keymap()
     sensitivity = keymap.get("mouse_sensitivity", 8.0)
+
+    global PS5_IP, PSN_USER
+    PS5_IP = keymap.get("ps5_ip", PS5_IP)
+    PSN_USER = keymap.get("psn_user", PSN_USER)
+    if not PS5_IP or not PSN_USER:
+        print("[HATA] keymap.json'a ps5_ip ve psn_user ekleyin!")
+        return
+
     print(f"[CONFIG] Sensitivity: {sensitivity}")
 
     state = InputState()

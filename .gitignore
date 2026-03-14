@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 *.so
 .profile.json
+keymap.json
 patch.py
 bt_agent.py
 ds5_bt_emulator.py
