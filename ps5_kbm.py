@@ -131,6 +131,15 @@ class InputState:
         self.mouse_dx = 0.0
         self.mouse_dy = 0.0
         if _fast:
+            # v3 params: sens, multiplier, deadzone, exponent, min_cutoff, hold_ms
+            _fast.fast_stick_set_params(
+                ctypes.c_double(sensitivity),  # sensitivity
+                ctypes.c_double(0.3),          # multiplier
+                ctypes.c_double(0.07),         # deadzone
+                ctypes.c_double(0.39),         # exponent (GIMX optimal)
+                ctypes.c_double(1.0),          # 1-Euro min_cutoff
+                ctypes.c_double(6.0),          # hold_ms
+            )
             rx = ctypes.c_double(0)
             ry = ctypes.c_double(0)
             _fast.fast_stick_update(raw_x, raw_y, ctypes.byref(rx), ctypes.byref(ry))

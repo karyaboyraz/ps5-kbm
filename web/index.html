@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PS5 KBM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a28;
+  --border: #2a2a3d;
+  --accent: #0070d4;
+  --accent-glow: #0090ff;
+  --accent2: #00c8ff;
+  --danger: #ff3355;
+  --success: #00e676;
+  --warn: #ffab00;
+  --text: #e8e8f0;
+  --text2: #8888a0;
+  --text3: #555568;
+  --radius: 6px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Chakra Petch', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(0,112,212,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(0,200,255,0.05) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Header ── */
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(18,18,26,0.95), rgba(10,10,15,0.98));
+  backdrop-filter: blur(20px);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  box-shadow: 0 0 20px rgba(0,112,212,0.3);
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--text2);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.status-badge.online {
+  background: rgba(0,230,118,0.1);
+  border: 1px solid rgba(0,230,118,0.3);
+  color: var(--success);
+}
+
+.status-badge.offline {
+  background: rgba(255,51,85,0.1);
+  border: 1px solid rgba(255,51,85,0.3);
+  color: var(--danger);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── Layout ── */
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar-title {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 0 12px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-card {
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.profile-card:hover {
+  border-color: var(--accent);
+  background: var(--surface2);
+}
+
+.profile-card.active {
+  border-color: var(--accent);
+  background: rgba(0,112,212,0.08);
+}
+
+.profile-card.active::before {
+  background: var(--accent-glow);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.profile-name {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.profile-sens {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.profile-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+
+.btn-sm:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.btn-sm.danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-new {
+  width: 100%;
+  padding: 12px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-new:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  border-style: solid;
+}
+
+/* ── Main Panel ── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.panel-body {
+  padding: 24px;
+}
+
+/* ── Sensitivity ── */
+.sens-section {
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sens-label {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.sens-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sens-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  outline: none;
+}
+
+.sens-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--accent-glow);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(0,144,255,0.4);
+  transition: box-shadow 0.2s;
+}
+
+.sens-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 20px rgba(0,144,255,0.6);
+}
+
+.sens-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--accent2);
+  min-width: 60px;
+  text-align: right;
+}
+
+/* ── Key Mapping Grid ── */
+.mapping-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.map-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  transition: border-color 0.15s;
+}
+
+.map-item:hover {
+  border-color: var(--text3);
+}
+
+.map-ps-btn {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.map-ps-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.map-ps-icon.face { background: rgba(0,112,212,0.2); color: var(--accent2); }
+.map-ps-icon.shoulder { background: rgba(255,171,0,0.15); color: var(--warn); }
+.map-ps-icon.stick { background: rgba(0,230,118,0.12); color: var(--success); }
+.map-ps-icon.dpad { background: rgba(136,136,160,0.15); color: var(--text2); }
+.map-ps-icon.system { background: rgba(255,51,85,0.1); color: var(--danger); }
+
+.map-key {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 4px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text2);
+  cursor: pointer;
+  min-width: 70px;
+  text-align: center;
+  transition: all 0.15s;
+  outline: none;
+}
+
+.map-key:hover, .map-key:focus {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.map-key.listening {
+  border-color: var(--accent-glow);
+  color: var(--accent2);
+  animation: pulse 0.8s infinite;
+  box-shadow: 0 0 10px rgba(0,144,255,0.2);
+}
+
+/* ── Buttons ── */
+.actions-bar {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.btn {
+  padding: 10px 24px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #0060b8);
+  color: white;
+  box-shadow: 0 2px 12px rgba(0,112,212,0.3);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 4px 20px rgba(0,112,212,0.5);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  border-color: var(--text3);
+  color: var(--text);
+}
+
+.btn-restart {
+  background: rgba(0,230,118,0.1);
+  border: 1px solid rgba(0,230,118,0.3);
+  color: var(--success);
+}
+
+.btn-restart:hover {
+  background: rgba(0,230,118,0.2);
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 20px;
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent2);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 100;
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  display: none;
+  place-items: center;
+  z-index: 50;
+}
+
+.modal-overlay.show { display: grid; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 28px;
+  min-width: 360px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.modal h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.modal input[type="text"] {
+  width: 100%;
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  outline: none;
+  margin-bottom: 18px;
+}
+
+.modal input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ── Empty State ── */
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.3;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .mapping-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">K5</div>
+    <div>
+      <div class="logo-text">PS5 KBM</div>
+      <div class="logo-sub">Control Panel</div>
+    </div>
+  </div>
+  <div class="status-badge offline" id="statusBadge">
+    <div class="status-dot"></div>
+    <span id="statusText">Offline</span>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Sidebar: Profiles -->
+  <div class="sidebar">
+    <div class="sidebar-title">Oyun Profilleri</div>
+    <div id="profileList"></div>
+    <button class="btn-new" onclick="showNewProfile()">+ Yeni Profil</button>
+  </div>
+
+  <!-- Main Panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title" id="panelTitle">Profil Seciniz</div>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="empty">
+        <div class="empty-icon">&#9898;</div>
+        <p>Soldaki listeden bir profil secin veya yeni olusturun</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Profile Modal -->
+<div class="modal-overlay" id="newProfileModal">
+  <div class="modal">
+    <h3>Yeni Profil</h3>
+    <input type="text" id="newProfileName" placeholder="Ornek: Resident Evil Village">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideModal()">Iptal</button>
+      <button class="btn btn-primary" onclick="createProfile()">Olustur</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let profiles = {};
+let activeProfile = null;
+let currentEdit = null;
+let listeningKey = null;
+
+// PS button metadata
+const PS_BUTTONS = {
+  cross:    { label: 'X',         icon: 'X',   cat: 'face' },
+  circle:   { label: 'Circle',    icon: 'O',   cat: 'face' },
+  triangle: { label: 'Triangle',  icon: '△',   cat: 'face' },
+  square:   { label: 'Square',    icon: '□',   cat: 'face' },
+  l1:       { label: 'L1',        icon: 'L1',  cat: 'shoulder' },
+  r1:       { label: 'R1',        icon: 'R1',  cat: 'shoulder' },
+  l2:       { label: 'L2',        icon: 'L2',  cat: 'shoulder' },
+  r2:       { label: 'R2',        icon: 'R2',  cat: 'shoulder' },
+  l3:       { label: 'L3',        icon: 'L3',  cat: 'stick' },
+  r3:       { label: 'R3',        icon: 'R3',  cat: 'stick' },
+  up:       { label: 'D-Up',      icon: '↑',   cat: 'dpad' },
+  down:     { label: 'D-Down',    icon: '↓',   cat: 'dpad' },
+  left:     { label: 'D-Left',    icon: '←',   cat: 'dpad' },
+  right:    { label: 'D-Right',   icon: '→',   cat: 'dpad' },
+  options:  { label: 'Options',   icon: '≡',   cat: 'system' },
+  ps:       { label: 'PS',        icon: 'PS',  cat: 'system' },
+  touchpad: { label: 'Touchpad',  icon: 'TP',  cat: 'system' },
+};
+
+const MOVE_KEYS = ['move_up','move_down','move_left','move_right'];
+const SKIP_KEYS = ['ps5_ip','psn_user','mouse_sensitivity'];
+
+// Key code to display name
+function keyDisplay(code) {
+  if (!code) return '---';
+  return code
+    .replace('KEY_','')
+    .replace('BTN_LEFT','Mouse L')
+    .replace('BTN_RIGHT','Mouse R')
+    .replace('BTN_MIDDLE','Mouse M')
+    .replace('LEFTSHIFT','Shift')
+    .replace('BACKSPACE','Bksp')
+    .replace('GRAVE','`')
+    .replace('SPACE','Space');
+}
+
+async function fetchJSON(url, opts) {
+  const r = await fetch(API + url, opts);
+  return r.json();
+}
+
+async function loadProfiles() {
+  profiles = await fetchJSON('/api/profiles');
+  const active = await fetchJSON('/api/active');
+  activeProfile = active.name;
+  renderProfiles();
+}
+
+async function loadStatus() {
+  try {
+    const s = await fetchJSON('/api/status');
+    const badge = document.getElementById('statusBadge');
+    const text = document.getElementById('statusText');
+    if (s.running) {
+      badge.className = 'status-badge online';
+      text.textContent = 'Connected';
+    } else {
+      badge.className = 'status-badge offline';
+      text.textContent = 'Offline';
+    }
+  } catch(e) {}
+}
+
+function renderProfiles() {
+  const list = document.getElementById('profileList');
+  list.innerHTML = '';
+  for (const [name, data] of Object.entries(profiles)) {
+    const isActive = name === activeProfile;
+    const card = document.createElement('div');
+    card.className = 'profile-card' + (isActive ? ' active' : '');
+    card.innerHTML = `
+      <div class="profile-name">${name}</div>
+      <div class="profile-sens">Sensitivity: ${data.mouse_sensitivity || '?'}</div>
+      <div class="profile-actions">
+        <button class="btn-sm" onclick="event.stopPropagation(); activateProfile('${name}')">
+          ${isActive ? '&#10003; Aktif' : 'Aktif Et'}
+        </button>
+        <button class="btn-sm" onclick="event.stopPropagation(); duplicateProfile('${name}')">Kopyala</button>
+        <button class="btn-sm danger" onclick="event.stopPropagation(); deleteProfile('${name}')">Sil</button>
+      </div>
+    `;
+    card.addEventListener('click', () => editProfile(name));
+    list.appendChild(card);
+  }
+}
+
+function editProfile(name) {
+  currentEdit = name;
+  const data = profiles[name];
+  document.getElementById('panelTitle').textContent = name;
+
+  const body = document.getElementById('panelBody');
+  let html = '';
+
+  // Sensitivity
+  html += `
+    <div class="sens-section">
+      <div class="sens-label">Mouse Sensitivity</div>
+      <div class="sens-row">
+        <input type="range" class="sens-slider" min="1" max="15" step="0.5"
+          value="${data.mouse_sensitivity || 5}"
+          oninput="onSensChange(this.value)">
+        <div class="sens-value" id="sensDisplay">${data.mouse_sensitivity || 5}</div>
+      </div>
+    </div>
+  `;
+
+  // Button mapping
+  html += '<div class="sens-label" style="margin-bottom:12px">Tus Mapping</div>';
+  html += '<div class="mapping-grid">';
+  for (const [action, meta] of Object.entries(PS_BUTTONS)) {
+    html += `
+      <div class="map-item">
+        <div class="map-ps-btn">
+          <div class="map-ps-icon ${meta.cat}">${meta.icon}</div>
+          ${meta.label}
+        </div>
+        <div class="map-key" tabindex="0" data-action="${action}"
+          onclick="startListening(this)">${keyDisplay(data[action])}</div>
+      </div>
+    `;
+  }
+  html += '</div>';
+
+  // Actions
+  html += `
+    <div class="actions-bar">
+      <button class="btn btn-primary" onclick="saveCurrentProfile()">Kaydet</button>
+    </div>
+  `;
+
+  // Movement keys (sabit, en altta)
+  html += '<div class="sens-label" style="margin-top:24px;margin-bottom:12px">Hareket (Sol Analog) — WASD sabit</div>';
+  html += '<div class="mapping-grid">';
+  const moveLabels = { move_up:'Ileri (W)', move_down:'Geri (S)', move_left:'Sol (A)', move_right:'Sag (D)' };
+  for (const key of MOVE_KEYS) {
+    html += `
+      <div class="map-item" style="opacity:0.4">
+        <div class="map-ps-btn">
+          <div class="map-ps-icon stick">${moveLabels[key][0]}</div>
+          ${moveLabels[key]}
+        </div>
+        <div class="map-key" style="cursor:default">${keyDisplay(data[key])}</div>
+      </div>
+    `;
+  }
+  html += '</div>';
+
+  body.innerHTML = html;
+}
+
+function onSensChange(val) {
+  document.getElementById('sensDisplay').textContent = val;
+}
+
+function startListening(el) {
+  if (listeningKey) {
+    listeningKey.classList.remove('listening');
+  }
+  listeningKey = el;
+  el.classList.add('listening');
+  el.textContent = 'Tusa bas...';
+}
+
+// Global key listener for mapping
+document.addEventListener('keydown', (e) => {
+  if (!listeningKey) return;
+  e.preventDefault();
+
+  const keyMap = {
+    'Escape':'KEY_ESC', 'Tab':'KEY_TAB', 'Space':'KEY_SPACE', 'Backspace':'KEY_BACKSPACE',
+    'Enter':'KEY_ENTER', 'ShiftLeft':'KEY_LEFTSHIFT', 'ShiftRight':'KEY_RIGHTSHIFT',
+    'ControlLeft':'KEY_LEFTCTRL', 'ControlRight':'KEY_RIGHTCTRL',
+    'AltLeft':'KEY_LEFTALT', 'AltRight':'KEY_RIGHTALT',
+    'Backquote':'KEY_GRAVE', 'CapsLock':'KEY_CAPSLOCK',
+  };
+
+  let code = keyMap[e.code] || null;
+  if (!code && e.code.startsWith('Key')) {
+    code = 'KEY_' + e.code.replace('Key','');
+  }
+  if (!code && e.code.startsWith('Digit')) {
+    code = 'KEY_' + e.code.replace('Digit','');
+  }
+  if (!code) {
+    const fMatch = e.code.match(/^F(\d+)$/);
+    if (fMatch) code = 'KEY_F' + fMatch[1];
+  }
+  if (!code) {
+    const arrowMap = {'ArrowUp':'KEY_UP','ArrowDown':'KEY_DOWN','ArrowLeft':'KEY_LEFT','ArrowRight':'KEY_RIGHT'};
+    code = arrowMap[e.code];
+  }
+
+  if (code) {
+    // WASD korumalı — başka butona atanamaz
+    const reserved = ['KEY_W','KEY_A','KEY_S','KEY_D'];
+    if (reserved.includes(code)) {
+      toast('WASD tuslari hareket icin ayrilmis');
+      listeningKey.classList.remove('listening');
+      listeningKey.textContent = keyDisplay(listeningKey.dataset.value || '');
+      listeningKey = null;
+      return;
+    }
+    listeningKey.textContent = keyDisplay(code);
+    listeningKey.dataset.value = code;
+    listeningKey.classList.remove('listening');
+    listeningKey = null;
+  }
+});
+
+// Mouse button listener
+document.addEventListener('mousedown', (e) => {
+  if (!listeningKey) return;
+  e.preventDefault();
+  const btnMap = { 0:'BTN_LEFT', 1:'BTN_MIDDLE', 2:'BTN_RIGHT' };
+  const code = btnMap[e.button];
+  if (code) {
+    listeningKey.textContent = keyDisplay(code);
+    listeningKey.dataset.value = code;
+    listeningKey.classList.remove('listening');
+    listeningKey = null;
+  }
+}, true);
+
+function gatherProfileData() {
+  const data = { ...profiles[currentEdit] };
+  // Sensitivity
+  const slider = document.querySelector('.sens-slider');
+  if (slider) data.mouse_sensitivity = parseFloat(slider.value);
+  // Keys
+  document.querySelectorAll('.map-key').forEach(el => {
+    const action = el.dataset.action;
+    const val = el.dataset.value || profiles[currentEdit][action];
+    if (action && val) data[action] = val;
+  });
+  return data;
+}
+
+async function saveCurrentProfile() {
+  if (!currentEdit) return;
+  const data = gatherProfileData();
+  await fetchJSON('/api/profiles', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name: currentEdit, profile: data })
+  });
+  profiles[currentEdit] = data;
+  renderProfiles();
+  toast('Profil kaydedildi');
+}
+
+async function saveAndRestart() {
+  await saveCurrentProfile();
+  await activateProfile(currentEdit);
+  await restartKBM();
+}
+
+async function activateProfile(name) {
+  await fetchJSON('/api/activate', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name })
+  });
+  activeProfile = name;
+  renderProfiles();
+  toast(`"${name}" aktif edildi`);
+}
+
+async function deleteProfile(name) {
+  if (!confirm(`"${name}" profilini silmek istiyor musunuz?`)) return;
+  await fetchJSON('/api/delete', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name })
+  });
+  delete profiles[name];
+  if (currentEdit === name) {
+    currentEdit = null;
+    document.getElementById('panelTitle').textContent = 'Profil Seciniz';
+    document.getElementById('panelBody').innerHTML = '<div class="empty"><div class="empty-icon">&#9898;</div><p>Soldaki listeden bir profil secin</p></div>';
+  }
+  renderProfiles();
+  toast('Profil silindi');
+}
+
+async function restartKBM() {
+  toast('Yeniden baslatiliyor...');
+  await fetchJSON('/api/restart', { method: 'POST' });
+  setTimeout(loadStatus, 12000);
+}
+
+async function duplicateProfile(name) {
+  const newName = prompt(`"${name}" profilini kopyala. Yeni isim:`, name + ' - Kopya');
+  if (!newName || !newName.trim()) return;
+  const data = { ...profiles[name] };
+  await fetchJSON('/api/profiles', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name: newName.trim(), profile: data })
+  });
+  await loadProfiles();
+  toast(`"${newName.trim()}" olusturuldu`);
+}
+
+function showNewProfile() {
+  document.getElementById('newProfileModal').classList.add('show');
+  document.getElementById('newProfileName').focus();
+}
+
+function hideModal() {
+  document.getElementById('newProfileModal').classList.remove('show');
+}
+
+async function createProfile() {
+  const name = document.getElementById('newProfileName').value.trim();
+  if (!name) return;
+
+  const defaults = await fetchJSON('/api/defaults');
+  // Copy ps5_ip and psn_user from existing profile if any
+  const existing = Object.values(profiles)[0];
+  if (existing) {
+    defaults.ps5_ip = existing.ps5_ip || '';
+    defaults.psn_user = existing.psn_user || '';
+  }
+
+  await fetchJSON('/api/profiles', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ name, profile: defaults })
+  });
+
+  hideModal();
+  document.getElementById('newProfileName').value = '';
+  await loadProfiles();
+  editProfile(name);
+  toast(`"${name}" olusturuldu`);
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// Init
+loadProfiles();
+loadStatus();
+setInterval(loadStatus, 5000);
+
+// Enter key in modal
+document.getElementById('newProfileName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') createProfile();
+});
+
+// Context menu disable for mouse mapping
+document.addEventListener('contextmenu', (e) => {
+  if (listeningKey) e.preventDefault();
+});
+</script>
+
+</body>
+</html>

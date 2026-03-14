@@ -1,15 +1,19 @@
 /*
- * fast_stick.c - High-performance mouse-to-stick conversion
- * Python C extension for minimal latency
+ * fast_stick.c v3.2 - Power Curve + Angular Deadzone + Adaptive EMA
+ *
+ * Combines proven techniques:
+ * - GIMX power curve (exponent 0.39) instead of sigmoid
+ * - GIMX angular deadzone (circular, direction-aware)
+ * - v2 adaptive EMA smoothing (worked well, kept)
+ * - Frame-rate independent decay
  *
  * Build: gcc -shared -O3 -o fast_stick.so -fPIC fast_stick.c -lm
  */
 
 #include <math.h>
-#include <string.h>
 #include <time.h>
 
-// State
+/* ─── State ─── */
 static double remainder_x = 0.0;
 static double remainder_y = 0.0;
 static double out_x = 0.0;
@@ -17,13 +21,13 @@ static double out_y = 0.0;
 static struct timespec last_move_time;
 static int has_moved = 0;
 
-// Parameters (set from Python)
-static double sensitivity = 3.0;
+/* ─── Parameters ─── */
+static double sensitivity = 5.0;
 static double multiplier = 0.3;
-static double deadzone = 0.10;
-static double freq_scale = 1.4;
-static double alpha = 0.85;
-static double hold_ms = 15.0;
+static double deadzone = 0.07;
+static double exponent = 0.39;     // GIMX: 0.39 cancels most game acceleration
+static double base_alpha = 0.85;
+static double hold_ms = 6.0;
 
 static double get_time_ms(void) {
     struct timespec now;
@@ -31,12 +35,13 @@ static double get_time_ms(void) {
     return now.tv_sec * 1000.0 + now.tv_nsec / 1000000.0;
 }
 
-void fast_stick_set_params(double sens, double mult, double dz, double freq, double a, double hold) {
+void fast_stick_set_params(double sens, double mult, double dz,
+                           double exp_val, double a, double hold) {
     sensitivity = sens;
     multiplier = mult;
     deadzone = dz;
-    freq_scale = freq;
-    alpha = a;
+    if (exp_val > 0.01 && exp_val < 2.0) exponent = exp_val;
+    base_alpha = a;
     hold_ms = hold;
 }
 
@@ -46,72 +51,86 @@ void fast_stick_reset(void) {
     has_moved = 0;
 }
 
-void fast_stick_update(int raw_dx, int raw_dy, double *result_x, double *result_y) {
+void fast_stick_update(int raw_dx, int raw_dy,
+                       double *result_x, double *result_y) {
+
     if (raw_dx != 0 || raw_dy != 0) {
         clock_gettime(CLOCK_MONOTONIC, &last_move_time);
         has_moved = 1;
 
-        // Sensitivity + remainder
+        // 1. Sensitivity + subpixel remainder
         double mx = raw_dx * sensitivity + remainder_x;
         double my = raw_dy * sensitivity + remainder_y;
 
-        // Polar decomposition
-        double hyp = sqrt(mx * mx + my * my);
-        if (hyp < 0.001) {
+        // 2. Polar decomposition
+        double magnitude = sqrt(mx * mx + my * my);
+        if (magnitude < 0.001) {
             *result_x = out_x;
             *result_y = out_y;
             return;
         }
 
-        double cos_a = fabs(mx) / hyp;
-        double sin_a = fabs(my) / hyp;
+        // Angular components (GIMX circular deadzone)
+        double abs_mx = fabs(mx);
+        double abs_my = fabs(my);
+        double angle_cos = abs_mx / magnitude;
+        double angle_sin = abs_my / magnitude;
 
-        // Frequency scaling + linear response
-        double z = hyp * freq_scale;
+        // 3. Scale and normalize to [0, 1]
+        double scaled_mag = magnitude * multiplier;
+        double norm_mag = fmin(scaled_mag / 128.0, 1.0);
 
-        // Apply multiplier and direction
-        double target_x = multiplier * copysign(z * cos_a, mx);
-        double target_y = multiplier * copysign(z * sin_a, my);
+        // 4. Power curve (GIMX: |x|^exponent)
+        //    exponent < 1 → more precision at low speeds
+        //    0.39 ≈ counteracts most FPS games' internal acceleration
+        double curved_mag = pow(norm_mag, exponent);
 
-        // Clamp + remainder
-        double clamped_x = fmax(-128.0, fmin(128.0, target_x));
-        double clamped_y = fmax(-128.0, fmin(128.0, target_y));
-        remainder_x = (fabs(target_x) <= 128.0) ? (target_x - clamped_x) : 0.0;
-        remainder_y = (fabs(target_y) <= 128.0) ? (target_y - clamped_y) : 0.0;
+        // 5. Angular deadzone compensation (GIMX circular)
+        //    Distributes deadzone per-axis by input angle
+        //    → consistent deadzone crossing in all directions
+        double dz_x = deadzone * angle_cos;
+        double dz_y = deadzone * angle_sin;
 
-        // Normalize + deadzone
-        double norm_x = clamped_x / 128.0;
-        double norm_y = clamped_y / 128.0;
+        double sign_x = (mx >= 0) ? 1.0 : -1.0;
+        double sign_y = (my >= 0) ? 1.0 : -1.0;
 
-        if (fabs(norm_x) > 0.01)
-            norm_x = copysign(fabs(norm_x) + deadzone, norm_x);
-        if (fabs(norm_y) > 0.01)
-            norm_y = copysign(fabs(norm_y) + deadzone, norm_y);
+        double target_x = sign_x * fmin(dz_x + curved_mag * (1.0 - deadzone) * angle_cos, 1.0);
+        double target_y = sign_y * fmin(dz_y + curved_mag * (1.0 - deadzone) * angle_sin, 1.0);
 
-        norm_x = fmax(-1.0, fmin(1.0, norm_x));
-        norm_y = fmax(-1.0, fmin(1.0, norm_y));
+        // 6. Adaptive smoothing: slow = more smooth, fast = less smooth
+        double speed_factor = fmin(magnitude / 20.0, 1.0);
+        double adaptive_alpha = 0.50 + 0.45 * speed_factor;  // 0.50 - 0.95
 
-        // EMA smoothing
-        out_x = alpha * norm_x + (1.0 - alpha) * out_x;
-        out_y = alpha * norm_y + (1.0 - alpha) * out_y;
+        out_x = adaptive_alpha * target_x + (1.0 - adaptive_alpha) * out_x;
+        out_y = adaptive_alpha * target_y + (1.0 - adaptive_alpha) * out_y;
+
+        // 7. Subpixel remainder
+        double used_x = raw_dx * sensitivity;
+        double used_y = raw_dy * sensitivity;
+        remainder_x = mx - used_x;
+        remainder_y = my - used_y;
 
     } else if (has_moved) {
-        // Mouse stopped - hold then decay
+        // Mouse stopped — frame-rate independent decay
         double now = get_time_ms();
-        double last = last_move_time.tv_sec * 1000.0 + last_move_time.tv_nsec / 1000000.0;
+        double last = last_move_time.tv_sec * 1000.0 +
+                      last_move_time.tv_nsec / 1000000.0;
         double elapsed = now - last;
 
         if (elapsed < hold_ms) {
             // Hold last value
-        } else if (elapsed < hold_ms * 2.0) {
-            double factor = 1.0 - ((elapsed - hold_ms) / hold_ms);
-            out_x *= factor;
-            out_y *= factor;
         } else {
-            out_x = 0.0;
-            out_y = 0.0;
-            remainder_x = 0.0;
-            remainder_y = 0.0;
+            double decay_dt = (elapsed - hold_ms) / 1000.0;
+            double decay = exp2(-40.0 * decay_dt);
+            out_x *= decay;
+            out_y *= decay;
+
+            if (fabs(out_x) < 0.003 && fabs(out_y) < 0.003) {
+                out_x = 0.0;
+                out_y = 0.0;
+                remainder_x = 0.0;
+                remainder_y = 0.0;
+            }
         }
     }
 
