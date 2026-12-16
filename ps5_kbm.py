@@ -334,16 +334,31 @@ async def main():
             print(f"  {v:20s} -> {k}")
     print()
 
-    # Main loop - 100Hz (stabil, Python'un sleep resolution'ına uygun)
+    # Main loop
     interval = 1.0 / 125
     from pyremoteplay.stream_packets import FeedbackHeader
     from pyremoteplay.controller import StickState
     prev_buttons = set()
     prev_lx = 0.0
     prev_ly = 0.0
+    last_reload = time.time()
 
     try:
         while device.connected:
+            # Hot-reload sensitivity from keymap.json every 2s
+            now_t = time.time()
+            if now_t - last_reload > 2.0:
+                last_reload = now_t
+                try:
+                    with open(CONFIG_FILE) as f:
+                        _cfg = json.load(f)
+                    new_sens = _cfg.get("mouse_sensitivity", sensitivity)
+                    if new_sens != sensitivity:
+                        sensitivity = new_sens
+                        print(f"[HOT-RELOAD] Sensitivity: {sensitivity}")
+                except Exception:
+                    pass
+
             with state.lock:
                 # Left stick (WASD)
                 lx = state.lx
